@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ Easy QR-generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Rounded', 'Comic Sans MS', 'Fredoka', Tahoma, Geneva, Verdana, sans-serif;
+            background: #FFFFFF;
+            color: #1a1a1a;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: #FFFFFF;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            border: 3px solid #FF3B3F;
+        }
+
+        h1 {
+            text-align: center;
+            color: #FF3B3F;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 35px;
+            font-size: 1em;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #1a1a1a;
+            font-weight: 700;
+            font-size: 1.05em;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 14px 18px;
+            background: #F8F8F8;
+            border: 2px solid #E0E0E0;
+            border-radius: 15px;
+            color: #1a1a1a;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #FF3B3F;
+            background: #FFF;
+            box-shadow: 0 0 0 4px rgba(255, 59, 63, 0.1);
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23FF3B3F' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            padding-right: 40px;
+        }
+
+        select option {
+            background: #FFF;
+            color: #1a1a1a;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #FF3B3F 0%, #FF6B6F 100%);
+            border: none;
+            border-radius: 18px;
+            color: white;
+            font-size: 1.2em;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(255, 59, 63, 0.35);
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 59, 63, 0.5);
+        }
+
+        .generate-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .result-container {
+            margin-top: 40px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .result-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .qr-wrapper {
+            display: inline-block;
+            position: relative;
+            margin-bottom: 15px;
+            background: white;
+            padding: 20px;
+            border-radius: 0;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            border: 3px solid #000000;
+        }
+
+        #qrImage {
+            max-width: 100%;
+            border-radius: 0;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .qr-label {
+            display: block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-weight: 800;
+            font-size: 1.2em;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            text-align: center;
+            font-family: 'Comic Sans MS', 'Rounded', 'Fredoka', cursive, sans-serif;
+        }
+
+        .download-btn {
+            margin: 0 10px;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.5);
+        }
+
+        .download-btn:active {
+            transform: translateY(0);
+        }
+
+        .media-preview {
+            margin-top: 25px;
+            padding: 20px;
+            background: #F8F8F8;
+            border-radius: 20px;
+            border: 2px solid #E0E0E0;
+        }
+
+        .media-preview audio,
+        .media-preview video,
+        .media-preview img {
+            max-width: 100%;
+            border-radius: 12px;
+            margin-top: 15px;
+        }
+
+        .media-preview img {
+            max-height: 300px;
+            object-fit: contain;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px;
+                border-width: 2px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .generate-btn {
+                font-size: 1em;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✨ Easy QR-generator</h1>
+        <p class="subtitle">for English teachers</p>
+
+        <form id="qrForm" aria-label="QR code creation form">
+            <div class="form-group">
+                <label for="urlInput">🔗 Material Link:</label>
+                <input 
+                    type="text" 
+                    id="urlInput" 
+                    placeholder="https://example.com/audio.mp3" 
+                    aria-describedby="urlHelp"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="materialType">📂 Material Format:</label>
+                <select id="materialType" aria-label="Select material type">
+                    <option value="none">❌ None</option>
+                    <option value="audio">🎵 Audio</option>
+                    <option value="video">🎬 Video</option>
+                    <option value="picture">🖼️ Picture</option>
+                    <option value="website">🌐 Website</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="frameSelect">🖼️ Frame Style:</label>
+                <select id="frameSelect" aria-label="Select frame style">
+                    <option value="none">❌ No Frame</option>
+                    <option value="audio" data-img="https://i.imgur.com/YGLPEpY.png">🎵 Audio</option>
+                    <option value="video" data-img="https://i.imgur.com/uxRtvib.png">🎬 Video</option>
+                    <option value="picture" data-img="https://i.imgur.com/ALeafsg.png">🖼️ Picture</option>
+                    <option value="secret-agents" data-img="https://i.imgur.com/oXX0hak.png">🕵️ Secret Agents</option>
+                    <option value="wonderland" data-img="https://i.imgur.com/5t0LZHo.png">🐰 Wonderland</option>
+                    <option value="exploring" data-img="https://i.imgur.com/Iv9Po5X.png">🗺️ Exploring</option>
+                    <option value="space" data-img="https://i.imgur.com/UJPCcp3.png">🚀 Space</option>
+                    <option value="computer-game" data-img="https://i.imgur.com/Xiiktvh.png">🎮 Computer Game</option>
+                    <option value="the-uk" data-img="https://i.imgur.com/aiPbTd7.png">🇬🇧 The UK</option>
+                    <option value="comics" data-img="https://i.imgur.com/rPQTCeG.png">💥 Comics</option>
+                    <option value="september" data-img="https://i.imgur.com/zRldU4L.png">🍂 September</option>
+                    <option value="october" data-img="https://i.imgur.com/inPuRWw.png">🎃 October</option>
+                    <option value="winter" data-img="https://i.imgur.com/sJMJe5k.png">❄️ Winter</option>
+                    <option value="spring" data-img="https://i.imgur.com/PNMSxwk.png">🌸 Spring</option>
+                    <option value="gift" data-img="https://i.imgur.com/sl8n6RW.png">🎁 Gift</option>
+                </select>
+                <div id="framePreview" style="margin-top: 10px; text-align: center; display: none;">
+                    <img id="framePreviewImg" src="" alt="Frame preview" style="max-width: 150px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="logoSelect">🏷️ Logo:</label>
+                <select id="logoSelect" aria-label="Select logo option">
+                    <option value="with-logo">✨ With Logo</option>
+                    <option value="no-logo">❌ No Logo</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="moduleColor">🎨 QR Code Color:</label>
+                <select id="moduleColor" aria-label="Select QR code color">
+                    <option value="000000" selected>⚫ Black</option>
+                    <option value="FF3B3F">🔴 Red</option>
+                    <option value="2196F3">🔵 Blue</option>
+                    <option value="4CAF50">🟢 Green</option>
+                    <option value="FF9800">🟠 Orange</option>
+                    <option value="8B4513">🟤 Brown</option>
+                </select>
+            </div>
+
+            <button type="submit" class="generate-btn" aria-label="Create QR code">
+                ✨ Create QR
+            </button>
+        </form>
+
+        <div id="resultContainer" class="result-container" role="region" aria-live="polite">
+            <div class="qr-wrapper">
+                <img id="qrImage" alt="Generated QR code" style="display: none;">
+                <div id="qrLabel" class="qr-label" style="display: none;"></div>
+            </div>
+            
+            <div id="downloadButtons" style="display: none; margin-top: 20px;">
+                <button id="downloadPNG" class="download-btn">📥 Download PNG</button>
+                <button id="downloadJPEG" class="download-btn">📥 Download JPEG</button>
+            </div>
+            
+            <div id="mediaPreview" class="media-preview"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // DOM elements
+        const form = document.getElementById('qrForm');
+        const urlInput = document.getElementById('urlInput');
+        const materialType = document.getElementById('materialType');
+        const frameSelect = document.getElementById('frameSelect');
+        const framePreview = document.getElementById('framePreview');
+        const framePreviewImg = document.getElementById('framePreviewImg');
+        const logoSelect = document.getElementById('logoSelect');
+        const moduleColor = document.getElementById('moduleColor');
+        const resultContainer = document.getElementById('resultContainer');
+        const qrImage = document.getElementById('qrImage');
+        const qrLabel = document.getElementById('qrLabel');
+        const mediaPreview = document.getElementById('mediaPreview');
+        const downloadButtons = document.getElementById('downloadButtons');
+        const downloadPNG = document.getElementById('downloadPNG');
+        const downloadJPEG = document.getElementById('downloadJPEG');
+
+        // Direct link to your logo from Imgur
+        const LOGO_URL = 'https://i.imgur.com/aqPvbmK.png';
+
+        // Store the current QR image data
+        let currentQRData = null;
+        let currentFrameURL = null;
+
+        // Handle frame preview
+        frameSelect.addEventListener('change', function() {
+            const selectedOption = frameSelect.options[frameSelect.selectedIndex];
+            const frameImg = selectedOption.getAttribute('data-img');
+            
+            if (frameImg) {
+                framePreviewImg.src = frameImg;
+                framePreview.style.display = 'block';
+                currentFrameURL = frameImg;
+            } else {
+                framePreview.style.display = 'none';
+                currentFrameURL = null;
+            }
+        });
+
+        // URL validation and normalization function
+        function normalizeURL(url) {
+            url = url.trim();
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                url = 'https://' + url;
+            }
+            return url;
+        }
+
+        // Function to determine media type by extension
+        function getMediaType(url) {
+            const extension = url.split('.').pop().toLowerCase().split('?')[0];
+            
+            const audioFormats = ['mp3', 'wav', 'ogg', 'm4a', 'aac'];
+            const videoFormats = ['mp4', 'webm', 'ogv', 'mov'];
+            const imageFormats = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'];
+            
+            if (audioFormats.includes(extension)) return 'audio';
+            if (videoFormats.includes(extension)) return 'video';
+            if (imageFormats.includes(extension)) return 'picture';
+            
+            return 'website';
+        }
+
+        // Function to create media preview
+        function createMediaPreview(url) {
+            const mediaTypeAuto = getMediaType(url);
+            mediaPreview.innerHTML = '';
+            
+            // Hide preview for website
+            if (mediaTypeAuto === 'website') {
+                mediaPreview.style.display = 'none';
+                return;
+            }
+            
+            mediaPreview.style.display = 'block';
+
+            const title = document.createElement('p');
+            title.style.color = '#FF3B3F';
+            title.style.marginBottom = '10px';
+            title.style.fontWeight = '700';
+            title.textContent = '👀 Material Preview:';
+            mediaPreview.appendChild(title);
+
+            let mediaElement;
+            
+            switch(mediaTypeAuto) {
+                case 'audio':
+                    mediaElement = document.createElement('audio');
+                    mediaElement.controls = true;
+                    mediaElement.src = url;
+                    mediaElement.setAttribute('aria-label', 'Audio player');
+                    break;
+                    
+                case 'video':
+                    mediaElement = document.createElement('video');
+                    mediaElement.controls = true;
+                    mediaElement.src = url;
+                    mediaElement.style.maxHeight = '300px';
+                    mediaElement.setAttribute('aria-label', 'Video player');
+                    break;
+                    
+                case 'picture':
+                    mediaElement = document.createElement('img');
+                    mediaElement.src = url;
+                    mediaElement.alt = 'Image preview';
+                    mediaElement.style.maxHeight = '300px';
+                    break;
+            }
+            
+            if (mediaElement) {
+                mediaPreview.appendChild(mediaElement);
+            }
+        }
+
+        // Function to get color from select
+        function getColorFromSelect() {
+            return '#' + moduleColor.value;
+        }
+
+        // Function to add logo and frame to QR code via Canvas
+        function addLogoAndFrameToQR(qrImageSrc, callback) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            const qrImg = new Image();
+            qrImg.crossOrigin = 'Anonymous';
+            
+            qrImg.onload = function() {
+                // If frame is selected, we need to draw frame first, then QR on top
+                if (currentFrameURL) {
+                    const frame = new Image();
+                    frame.crossOrigin = 'Anonymous';
+                    
+                    frame.onload = function() {
+                        // Set canvas size to frame size (frames can be various sizes)
+                        canvas.width = frame.width;
+                        canvas.height = frame.height;
+                        
+                        // Step 1: Fill entire canvas with white background (eliminates checkerboard)
+                        ctx.fillStyle = 'white';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        
+                        // Step 2: Draw frame (frame has transparent center)
+                        ctx.drawImage(frame, 0, 0);
+                        
+                        // Step 3: Calculate QR position - use actual QR image size
+                        const qrSize = qrImg.width; // Will be 450 or 500 depending on frame
+                        const qrX = (canvas.width - qrSize) / 2;
+                        const qrY = (canvas.height - qrSize) / 2;
+                        
+                        // Step 4: Draw QR code on top of frame in the transparent area
+                        ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+                        
+                        // Step 5: Add logo on top of QR (only if "With Logo" is selected)
+                        if (logoSelect.value === 'with-logo') {
+                            const logo = new Image();
+                            logo.crossOrigin = 'Anonymous';
+                            
+                            logo.onload = function() {
+                                // Logo size relative to actual QR size (15%)
+                                const logoSize = qrSize * 0.15;
+                                const logoX = (canvas.width - logoSize) / 2;
+                                const logoY = (canvas.height - logoSize) / 2;
+                                
+                                // Draw white background under logo
+                                const padding = 8;
+                                ctx.fillStyle = 'white';
+                                ctx.fillRect(logoX - padding, logoY - padding, logoSize + padding * 2, logoSize + padding * 2);
+                                
+                                // Draw logo
+                                ctx.drawImage(logo, logoX, logoY, logoSize, logoSize);
+                                
+                                callback(canvas.toDataURL('image/png'));
+                            };
+                            
+                            logo.onerror = function() {
+                                // Return without logo if it fails
+                                callback(canvas.toDataURL('image/png'));
+                            };
+                            
+                            logo.src = LOGO_URL;
+                        } else {
+                            // No logo selected
+                            callback(canvas.toDataURL('image/png'));
+                        }
+                    };
+                    
+                    frame.onerror = function() {
+                        // If frame fails, fall back to no frame
+                        processWithoutFrame();
+                    };
+                    
+                    frame.src = currentFrameURL;
+                } else {
+                    // No frame selected - process normally
+                    processWithoutFrame();
+                }
+                
+                function processWithoutFrame() {
+                    canvas.width = qrImg.width;
+                    canvas.height = qrImg.height;
+                    
+                    // Draw QR code
+                    ctx.drawImage(qrImg, 0, 0);
+                    
+                    // Load and add logo (only if "With Logo" is selected)
+                    if (logoSelect.value === 'with-logo') {
+                        const logo = new Image();
+                        logo.crossOrigin = 'Anonymous';
+                        
+                        logo.onload = function() {
+                            // Logo size
+                            const logoSize = Math.min(qrImg.width, qrImg.height) * 0.15;
+                            const x = (canvas.width - logoSize) / 2;
+                            const y = (canvas.height - logoSize) / 2;
+                            
+                            // Draw white background under logo
+                            const padding = 8;
+                            ctx.fillStyle = 'white';
+                            ctx.fillRect(x - padding, y - padding, logoSize + padding * 2, logoSize + padding * 2);
+                            
+                            // Draw logo
+                            ctx.drawImage(logo, x, y, logoSize, logoSize);
+                            
+                            callback(canvas.toDataURL('image/png'));
+                        };
+                        
+                        logo.onerror = function() {
+                            // If logo fails to load, return QR without logo
+                            console.warn('Failed to load logo');
+                            callback(canvas.toDataURL('image/png'));
+                        };
+                        
+                        logo.src = LOGO_URL;
+                    } else {
+                        // No logo selected
+                        callback(canvas.toDataURL('image/png'));
+                    }
+                }
+            };
+            
+            qrImg.onerror = function() {
+                callback(qrImageSrc); // Return original URL
+            };
+            
+            qrImg.src = qrImageSrc;
+        }
+
+        // Function to download QR code with label
+        function downloadQR(format) {
+            if (!currentQRData) return;
+            
+            // Get the QR image to determine actual canvas size
+            const qrImageElement = document.getElementById('qrImage');
+            const wrapper = document.querySelector('.qr-wrapper');
+            
+            // Create a canvas for final download image
+            const downloadCanvas = document.createElement('canvas');
+            const ctx = downloadCanvas.getContext('2d');
+            
+            // Load the current QR image (with frame and logo)
+            const img = new Image();
+            
+            img.onload = function() {
+                // Calculate dimensions
+                const qrWidth = img.width;
+                const qrHeight = img.height;
+                const padding = 40; // Padding around QR in wrapper
+                const labelHeight = qrLabel.style.display !== 'none' ? 60 : 0; // Space for label
+                
+                // Set canvas size to accommodate QR + label + padding
+                downloadCanvas.width = qrWidth + (padding * 2);
+                downloadCanvas.height = qrHeight + labelHeight + (padding * 2);
+                
+                // Fill white background
+                ctx.fillStyle = 'white';
+                ctx.fillRect(0, 0, downloadCanvas.width, downloadCanvas.height);
+                
+                // Draw border matching QR code color
+                const borderColor = getColorFromSelect();
+                ctx.strokeStyle = borderColor;
+                ctx.lineWidth = 3;
+                ctx.strokeRect(1.5, 1.5, downloadCanvas.width - 3, downloadCanvas.height - 3);
+                
+                // Draw QR image
+                ctx.drawImage(img, padding, padding, qrWidth, qrHeight);
+                
+                // Draw label if visible
+                if (qrLabel.style.display !== 'none') {
+                    const labelText = qrLabel.textContent;
+                    const labelColor = qrLabel.style.color;
+                    
+                    ctx.fillStyle = labelColor;
+                    ctx.font = 'bold 32px "Comic Sans MS", "Rounded", cursive, sans-serif';
+                    ctx.textAlign = 'center';
+                    
+                    const labelY = padding + qrHeight + 45;
+                    ctx.fillText(labelText, downloadCanvas.width / 2, labelY);
+                }
+                
+                // Convert and download
+                if (format === 'jpeg') {
+                    const jpegData = downloadCanvas.toDataURL('image/jpeg', 0.95);
+                    const link = document.createElement('a');
+                    link.download = 'qr-code.jpg';
+                    link.href = jpegData;
+                    link.click();
+                } else {
+                    const pngData = downloadCanvas.toDataURL('image/png');
+                    const link = document.createElement('a');
+                    link.download = 'qr-code.png';
+                    link.href = pngData;
+                    link.click();
+                }
+            };
+            
+            img.src = currentQRData;
+        }
+
+        // QR code generation function
+        function generateQRCode(e) {
+            e.preventDefault();
+            
+            // Get and normalize URL
+            let url = normalizeURL(urlInput.value);
+            
+            if (!url) {
+                alert('⚠️ Please enter a link!');
+                return;
+            }
+
+            // QR code parameters
+            const color = moduleColor.value;
+            
+            // Individual QR sizes for each frame for perfect fit
+            const frameQRSizes = {
+                'audio': '480x480',
+                'video': '480x480',
+                'picture': '480x480',
+                'secret-agents': '480x480',
+                'wonderland': '450x450',
+                'exploring': '480x480',
+                'space': '480x480',
+                'computer-game': '470x470',
+                'the-uk': '480x480',
+                'comics': '450x450',
+                'september': '480x480',
+                'october': '480x480',
+                'winter': '480x480',
+                'spring': '470x470',
+                'gift': '480x480'
+            };
+            
+            // Get size for selected frame, default to 500x500 if no frame
+            const selectedFrame = frameSelect.value;
+            const qrSize = frameQRSizes[selectedFrame] || '500x500';
+            
+            // Form API URL with frame-specific size
+            let apiURL = 'https://api.qrserver.com/v1/create-qr-code/?';
+            apiURL += 'size=' + qrSize;
+            apiURL += '&data=' + encodeURIComponent(url);
+            apiURL += '&color=' + color;
+            apiURL += '&bgcolor=FFFFFF'; // Always white background
+            
+            // Add logo and frame via Canvas
+            addLogoAndFrameToQR(apiURL, function(finalImageURL) {
+                // Store QR data for download
+                currentQRData = finalImageURL;
+                
+                // Display QR code with logo
+                qrImage.src = finalImageURL;
+                qrImage.style.display = 'block';
+                
+                // Get selected material type from dropdown
+                const selectedType = materialType.value;
+                
+                // Icon mapping
+                const icons = {
+                    'audio': '🎵',
+                    'video': '🎬',
+                    'picture': '🖼️',
+                    'website': '🌐',
+                    'none': ''
+                };
+                
+                // Show label only if not "none"
+                if (selectedType !== 'none') {
+                    qrLabel.textContent = icons[selectedType] + ' ' + selectedType.toUpperCase();
+                    qrLabel.style.color = getColorFromSelect();
+                    qrLabel.style.display = 'block';
+                } else {
+                    // Hide label when "None" is selected
+                    qrLabel.style.display = 'none';
+                }
+                
+                // Update wrapper border color to match QR code color
+                const wrapper = document.querySelector('.qr-wrapper');
+                wrapper.style.borderColor = getColorFromSelect();
+                
+                // Show download buttons
+                downloadButtons.style.display = 'block';
+                
+                resultContainer.classList.add('visible');
+                
+                // Create media preview
+                createMediaPreview(url);
+                
+                // Smooth scroll to result
+                setTimeout(() => {
+                    resultContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+            });
+        }
+
+        // Form submit handler
+        form.addEventListener('submit', generateQRCode);
+
+        // Enter key support in input field
+        urlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                generateQRCode(e);
+            }
+        });
+
+        // Download button handlers
+        downloadPNG.addEventListener('click', () => downloadQR('png'));
+        downloadJPEG.addEventListener('click', () => downloadQR('jpeg'));
+    </script>
+</body>
+</html>
